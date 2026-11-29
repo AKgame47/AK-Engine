@@ -216,6 +216,28 @@ func _initialize() -> void:
 		jaw.verts[i] *= Vector3(0.082, 0.07, 0.092)
 	_shift(jaw, Vector3(0, 1.665, 0.022))
 	_node("Jaw", jaw, skin, ch)
+	# face detail: brow ridge, lips, ears (ellipsoids from the same sphere primitive)
+	var fsp := SphereMesh.new()
+	fsp.radius = 1.0
+	fsp.height = 2.0
+	fsp.radial_segments = 16
+	fsp.rings = 8
+	var brow = Ops.from_primitive(fsp)
+	for i in brow.verts.size():
+		brow.verts[i] *= Vector3(0.075, 0.012, 0.02)
+	_shift(brow, Vector3(0, 1.76, 0.105))
+	_node("Brow", brow, hair, ch)
+	var lips = Ops.from_primitive(fsp)
+	for i in lips.verts.size():
+		lips.verts[i] *= Vector3(0.03, 0.009, 0.012)
+	_shift(lips, Vector3(0, 1.665, 0.108))
+	_node("Lips", lips, _mat(Color(0.55, 0.28, 0.27), 0.0, 0.5), ch)
+	for sx2 in [1.0, -1.0]:
+		var ear = Ops.from_primitive(fsp)
+		for i in ear.verts.size():
+			ear.verts[i] *= Vector3(0.012, 0.03, 0.02)
+		_shift(ear, Vector3(0.105 * sx2, 1.72, 0.0))
+		_node("Ear%d" % int(sx2), ear, skin, ch)
 	var nose = _box(Ops, Vector3(0.025, 0.04, 0.03), Vector3.ZERO, skin, "Nose", ch, 0)
 	_shift(nose, Vector3(0, 1.70, 0.12))
 	_node("Nose", nose, skin, ch)
