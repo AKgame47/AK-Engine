@@ -157,6 +157,32 @@ func _initialize() -> void:
 	for v in tb.verts:
 		tcorner = maxf(tcorner, v.length())
 	ok("taubin_rounds_corners", tcorner < 0.8660, "max radius %f (box corner is 0.8660)" % tcorner)
+	var rb = Ops.from_primitive(BoxMesh.new())
+	rb.subdivide()
+	rb.subdivide()
+	var rflat = Ops.from_primitive(BoxMesh.new())
+	rflat.subdivide()
+	rflat.subdivide()
+	var rn: int = rb.sharp_verts(40.0).size()
+	var rv0: int = rb.verts.size()
+	var rfaceC := Vector3(0, 0, 0.5)
+	var rcenter_before: Vector3 = rb.verts[0]
+	var rsel: int = rb.round_edges(40.0, 4, 0.5)
+	ok("round_edges_finds_sharp_verts", rn > 0 and rn < rv0, "%d of %d" % [rn, rv0])
+	ok("round_edges_topology_kept", rb.verts.size() == rv0)
+	var rmaxr: float = 0.0
+	var rcenter_moved: float = 0.0
+	for i in rb.verts.size():
+		rmaxr = maxf(rmaxr, rb.verts[i].length())
+		if absf(rflat.verts[i].x) < 0.01 and absf(rflat.verts[i].y) < 0.01 and rflat.verts[i].z > 0.49:
+			rcenter_moved = maxf(rcenter_moved, rb.verts[i].distance_to(rflat.verts[i]))
+	ok("round_edges_rounds_corners", rmaxr < 0.8660, "max radius %f" % rmaxr)
+	ok("round_edges_keeps_face_centre", rcenter_moved < 0.05, "centre moved %f" % rcenter_moved)
+	var rflip: int = 0
+	for t in rb.tri_count():
+		if rb.tri_normal(t).dot(rb.tri_center(t)) < -0.0001:
+			rflip += 1
+	ok("round_edges_winding_outward", rflip == 0, str(rflip))
 	var plug = load("res://addons/ak_modeler/plugin.gd")
 	ok("plugin_script_parses", plug != null and plug.can_instantiate(), "parse and compile only, UI not opened")
 	print("MODELER_TEST DONE")
