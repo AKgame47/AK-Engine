@@ -88,9 +88,9 @@ func _initialize() -> void:
 	var rtop: PackedInt32Array = rm.select_by_aabb(AABB(Vector3(-1, 0.4, -1), Vector3(2, 1, 2)))
 	ok("region_top_sel", rtop.size() == 2, str(rtop.size()))
 	var rt0: int = rm.tri_count()
-	var rv0: int = rm.verts.size()
+	var rbv0: int = rm.verts.size()
 	rm.region_inset(rtop, 0.25)
-	ok("region_inset_counts", rm.tri_count() == rt0 + 8 and rm.verts.size() == rv0 + 4, "%d tris %d verts" % [rm.tri_count(), rm.verts.size()])
+	ok("region_inset_counts", rm.tri_count() == rt0 + 8 and rm.verts.size() == rbv0 + 4, "%d tris %d verts" % [rm.tri_count(), rm.verts.size()])
 	var cap_up: int = 0
 	for t in rtop:
 		if rm.tri_normal(t).y > 0.9:
@@ -164,12 +164,10 @@ func _initialize() -> void:
 	rflat.subdivide()
 	rflat.subdivide()
 	var rn: int = rb.sharp_verts(40.0).size()
-	var rv0: int = rb.verts.size()
-	var rfaceC := Vector3(0, 0, 0.5)
-	var rcenter_before: Vector3 = rb.verts[0]
-	var rsel: int = rb.round_edges(40.0, 4, 0.5)
-	ok("round_edges_finds_sharp_verts", rn > 0 and rn < rv0, "%d of %d" % [rn, rv0])
-	ok("round_edges_topology_kept", rb.verts.size() == rv0)
+	var rq0: int = rb.verts.size()
+	rb.round_edges(40.0, 4, 0.5)
+	ok("round_edges_finds_sharp_verts", rn > 0 and rn < rq0, "%d of %d" % [rn, rq0])
+	ok("round_edges_topology_kept", rb.verts.size() == rq0)
 	var rmaxr: float = 0.0
 	var rcenter_moved: float = 0.0
 	for i in rb.verts.size():
