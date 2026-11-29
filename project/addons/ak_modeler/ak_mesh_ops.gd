@@ -341,6 +341,67 @@ func taubin(iterations: int, lam: float, mu: float) -> void:
 		smooth(1, lam)
 		smooth(1, -mu)
 
+func sharp_verts(angle_deg: float) -> PackedInt32Array:
+	# Vertices on an edge whose two faces meet at more than angle_deg. Open (boundary) edges do not count.
+	var em := {}
+	for t in tri_count():
+		for e in 3:
+			var a := tris[t * 3 + e]
+			var b := tris[t * 3 + (e + 1) % 3]
+			var key := Vector2i(mini(a, b), maxi(a, b))
+			if not em.has(key):
+				em[key] = []
+			em[key].append(t)
+	var flag := {}
+	var cos_lim := cos(deg_to_rad(angle_deg))
+	for key in em:
+		var ts: Array = em[key]
+		if ts.size() == 2 and tri_normal(ts[0]).dot(tri_normal(ts[1])) < cos_lim:
+			flag[key.x] = true
+			flag[key.y] = true
+	var out := PackedInt32Array()
+	for v in flag:
+		out.append(v)
+	return out
+
+func round_edges(angle_deg: float, iterations: int, lam: float) -> int:
+	# Edge-selective rounding: Taubin-style smoothing applied only to vertices on sharp edges
+	# (and, for a soft falloff, half-strength on their neighbours). Flat areas stay put.
+	# Not a true bevel with segments: it adds no geometry, so subdivide first for a visible radius.
+	# Status: PLANNED until a render shows the gain. Returns the number of sharp vertices found.
+	var sv := sharp_verts(angle_deg)
+	var w := {}
+	for v in sv:
+		w[v] = 1.0
+	var nb := []
+	nb.resize(verts.size())
+	for i in verts.size():
+		nb[i] = {}
+	for t in tri_count():
+		for e in 3:
+			var a := tris[t * 3 + e]
+			var b := tris[t * 3 + (e + 1) % 3]
+			nb[a][b] = true
+			nb[b][a] = true
+	for v in sv:
+		for k in nb[v].keys():
+			if not w.has(k):
+				w[k] = 0.5
+	for it in iterations:
+		for f in [lam, -lam * 1.06]:
+			var np := verts.duplicate()
+			for i in w:
+				var keys: Array = nb[i].keys()
+				if keys.size() == 0:
+					continue
+				var avg := Vector3.ZERO
+				for k in keys:
+					avg += verts[k]
+				avg /= float(keys.size())
+				np[i] = verts[i].lerp(avg, f * w[i])
+			verts = np
+	return sv.size()
+
 func to_array_mesh() -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
