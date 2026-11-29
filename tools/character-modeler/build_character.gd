@@ -224,8 +224,8 @@ func _initialize() -> void:
 	fsp.rings = 8
 	var brow = Ops.from_primitive(fsp)
 	for i in brow.verts.size():
-		brow.verts[i] *= Vector3(0.075, 0.012, 0.02)
-	_shift(brow, Vector3(0, 1.76, 0.105))
+		brow.verts[i] *= Vector3(0.05, 0.008, 0.014)
+	_shift(brow, Vector3(0, 1.752, 0.108))
 	_node("Brow", brow, hair, ch)
 	var lips = Ops.from_primitive(fsp)
 	for i in lips.verts.size():
