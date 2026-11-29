@@ -108,9 +108,9 @@ func _initialize() -> void:
 		_node("Deltoid%d" % int(sx), delt, shirt, ch)
 		var trap = Ops.from_primitive(dsp)
 		for i in trap.verts.size():
-			var tv: Vector3 = trap.verts[i] * Vector3(0.16, 0.055, 0.1)
-			trap.verts[i] = Basis(Vector3(0, 0, 1), deg_to_rad(-16.0 * sx)) * tv
-		_shift(trap, Vector3(0.17 * sx, 1.51, -0.01))
+			var tv: Vector3 = trap.verts[i] * Vector3(0.12, 0.04, 0.085)
+			trap.verts[i] = Basis(Vector3(0, 0, 1), deg_to_rad(-24.0 * sx)) * tv
+		_shift(trap, Vector3(0.16 * sx, 1.485, -0.01))
 		_node("Trapezius%d" % int(sx), trap, shirt, ch)
 		# hip blend: glute/hip ellipsoid joining thigh to pelvis
 		var hip = Ops.from_primitive(dsp)
