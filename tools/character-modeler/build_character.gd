@@ -71,6 +71,7 @@ func _initialize() -> void:
 	if hem.size() > 0:
 		waist.bevel_face(hem, 0.1, 0.012)
 	waist.taubin(4, 0.5, 0.53)
+	waist.round_edges(35.0, 3, 0.5)
 	_shift(waist, Vector3(0, 1.12, 0))
 	_node("Waist", waist, shirt, ch)
 	ok("torso_ops", t1 > 0 and t2 > 0, "taper %d/%d hem %d" % [t1, t2, hem.size()])
@@ -93,7 +94,42 @@ func _initialize() -> void:
 			var seg = Ops.from_primitive(lc)
 			_shift(seg, j[4])
 			_node("%s%d" % [j[0], int(sx)], seg, j[5], ch)
-		var joints := [["Shoulder", 0.075, Vector3(0.34 * sx, 1.4, 0), shirt], ["Elbow", 0.055, Vector3(0.35 * sx, 1.1, 0), shirt], ["Knee", 0.078, Vector3(0.12 * sx, 0.4, 0), pants], ["Hand", 0.055, Vector3(0.35 * sx, 0.8, 0), skin]]
+		# shaped shoulder: deltoid ellipsoid angled down the arm, plus a trapezius slope toward the neck
+		var dsp := SphereMesh.new()
+		dsp.radius = 1.0
+		dsp.height = 2.0
+		dsp.radial_segments = 20
+		dsp.rings = 10
+		var delt = Ops.from_primitive(dsp)
+		for i in delt.verts.size():
+			var dv: Vector3 = delt.verts[i] * Vector3(0.085, 0.115, 0.08)
+			delt.verts[i] = Basis(Vector3(0, 0, 1), deg_to_rad(-14.0 * sx)) * dv
+		_shift(delt, Vector3(0.345 * sx, 1.34, 0))
+		_node("Deltoid%d" % int(sx), delt, shirt, ch)
+		var trap = Ops.from_primitive(dsp)
+		for i in trap.verts.size():
+			var tv: Vector3 = trap.verts[i] * Vector3(0.16, 0.055, 0.1)
+			trap.verts[i] = Basis(Vector3(0, 0, 1), deg_to_rad(-16.0 * sx)) * tv
+		_shift(trap, Vector3(0.17 * sx, 1.51, -0.01))
+		_node("Trapezius%d" % int(sx), trap, shirt, ch)
+		# hip blend: glute/hip ellipsoid joining thigh to pelvis
+		var hip = Ops.from_primitive(dsp)
+		for i in hip.verts.size():
+			hip.verts[i] *= Vector3(0.115, 0.15, 0.135)
+		_shift(hip, Vector3(0.13 * sx, 0.74, -0.01))
+		_node("Hip%d" % int(sx), hip, pants, ch)
+		# bicep and calf bulges
+		var bic = Ops.from_primitive(dsp)
+		for i in bic.verts.size():
+			bic.verts[i] *= Vector3(0.062, 0.13, 0.066)
+		_shift(bic, Vector3(0.35 * sx, 1.17, 0.005))
+		_node("Bicep%d" % int(sx), bic, shirt, ch)
+		var calf = Ops.from_primitive(dsp)
+		for i in calf.verts.size():
+			calf.verts[i] *= Vector3(0.07, 0.15, 0.078)
+		_shift(calf, Vector3(0.12 * sx, 0.31, -0.012))
+		_node("Calf%d" % int(sx), calf, pants, ch)
+		var joints := [["Elbow", 0.055, Vector3(0.35 * sx, 1.1, 0), shirt], ["Knee", 0.078, Vector3(0.12 * sx, 0.4, 0), pants], ["Hand", 0.055, Vector3(0.35 * sx, 0.8, 0), skin]]
 		for jt in joints:
 			var hs := SphereMesh.new()
 			hs.radius = jt[1]
