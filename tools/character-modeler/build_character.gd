@@ -76,9 +76,19 @@ func _initialize() -> void:
 	_node("Waist", waist, shirt, ch)
 	ok("torso_ops", t1 > 0 and t2 > 0, "taper %d/%d hem %d" % [t1, t2, hem.size()])
 
-	var pelvis = _box(Ops, Vector3(0.50, 0.24, 0.27), Vector3.ZERO, pants, "Pelvis", ch, 3)
-	pelvis.taubin(6, 0.5, 0.53)
-	_shift(pelvis, Vector3(0, 0.8, 0))
+	var psp := SphereMesh.new()
+	psp.radius = 1.0
+	psp.height = 2.0
+	psp.radial_segments = 28
+	psp.rings = 14
+	var pelvis = Ops.from_primitive(psp)
+	for i in pelvis.verts.size():
+		var pv: Vector3 = pelvis.verts[i]
+		# wider at the hips, narrower toward the waist
+		var wk: float = 1.0 - 0.18 * clampf(pv.y, 0.0, 1.0)
+		pelvis.verts[i] = Vector3(pv.x * 0.27 * wk, pv.y * 0.17, pv.z * 0.15)
+	pelvis.taubin(3, 0.5, 0.53)
+	_shift(pelvis, Vector3(0, 0.84, 0))
 	_node("Pelvis", pelvis, pants, ch)
 
 	# limbs: upper and lower segments with joint spheres
@@ -201,6 +211,11 @@ func _initialize() -> void:
 		var eye = Ops.from_primitive(es)
 		_shift(eye, Vector3(0.04 * sx, 1.74, 0.108))
 		_node("Eye%d" % int(sx), eye, dark, ch)
+	var jaw = Ops.from_primitive(sp)
+	for i in jaw.verts.size():
+		jaw.verts[i] *= Vector3(0.082, 0.07, 0.092)
+	_shift(jaw, Vector3(0, 1.665, 0.022))
+	_node("Jaw", jaw, skin, ch)
 	var nose = _box(Ops, Vector3(0.025, 0.04, 0.03), Vector3.ZERO, skin, "Nose", ch, 0)
 	_shift(nose, Vector3(0, 1.70, 0.12))
 	_node("Nose", nose, skin, ch)
