@@ -176,11 +176,11 @@ func _initialize() -> void:
 			rcenter_moved = maxf(rcenter_moved, rb.verts[i].distance_to(rflat.verts[i]))
 	ok("round_edges_rounds_corners", rmaxr < 0.8660, "max radius %f" % rmaxr)
 	ok("round_edges_keeps_face_centre", rcenter_moved < 0.05, "centre moved %f" % rcenter_moved)
-	var rflip: int = 0
+	var rbflip: int = 0
 	for t in rb.tri_count():
 		if rb.tri_normal(t).dot(rb.tri_center(t)) < -0.0001:
-			rflip += 1
-	ok("round_edges_winding_outward", rflip == 0, str(rflip))
+			rbflip += 1
+	ok("round_edges_winding_outward", rbflip == 0, str(rbflip))
 	var plug = load("res://addons/ak_modeler/plugin.gd")
 	ok("plugin_script_parses", plug != null and plug.can_instantiate(), "parse and compile only, UI not opened")
 	print("MODELER_TEST DONE")
