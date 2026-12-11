@@ -181,7 +181,32 @@ func _initialize() -> void:
 		if rb.tri_normal(t).dot(rb.tri_center(t)) < -0.0001:
 			rbflip += 1
 	ok("round_edges_winding_outward", rbflip == 0, str(rbflip))
+	var lprof := [Vector4(0.0, 0.5, 0.5, 0.0), Vector4(0.5, 0.4, 0.4, 0.0), Vector4(1.0, 0.5, 0.5, 0.0)]
+	var lat = Ops.new()
+	var ltri: int = lat.lathe(lprof, 16)
+	ok("lathe_ring_verts", lat.verts.size() == 3 * 16 + 2, str(lat.verts.size()))
+	ok("lathe_tri_count", ltri == 2 * 16 * 2 + 16 * 2, str(ltri))
+	var lmax: float = 0.0
+	for v in lat.verts:
+		lmax = maxf(lmax, Vector2(v.x, v.z).length())
+	ok("lathe_radius_kept", absf(lmax - 0.5) < 0.001, "max radius %f" % lmax)
+	var lflip: int = 0
+	for t in lat.tri_count():
+		if lat.tri_normal(t).dot(lat.tri_center(t) - Vector3(0, 0.5, 0)) < -0.0001:
+			lflip += 1
+	ok("lathe_winding_outward", lflip == 0, str(lflip))
+	var larea: float = lat.area()
+	ok("lathe_closed_area", larea > 0.0, "area %f" % larea)
+	var lz := [Vector4(0.0, 0.3, 0.3, 0.2), Vector4(1.0, 0.3, 0.3, 0.2)]
+	var loff = Ops.new()
+	loff.lathe(lz, 12)
+	var lzc: float = 0.0
+	for v in loff.verts:
+		lzc += v.z
+	lzc = lzc / float(loff.verts.size())
+	ok("lathe_z_offset_applied", absf(lzc - 0.2) < 0.001, "mean z %f" % lzc)
 	var plug = load("res://addons/ak_modeler/plugin.gd")
 	ok("plugin_script_parses", plug != null and plug.can_instantiate(), "parse and compile only, UI not opened")
 	print("MODELER_TEST DONE")
 	quit()
+
