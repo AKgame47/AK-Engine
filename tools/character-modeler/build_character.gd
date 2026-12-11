@@ -53,28 +53,31 @@ func _initialize() -> void:
 	var hair := _mat(Color(0.08, 0.05, 0.03), 0.0, 0.6)
 	var dark := _mat(Color(0.02, 0.02, 0.03), 0.0, 0.4)
 
-	# torso: ellipsoid chest (sphere primitive scaled) plus a waist box; collar and hem panels via bevel_face
-	var sp0 := SphereMesh.new()
-	sp0.radius = 1.0
-	sp0.height = 2.0
-	sp0.radial_segments = 28
-	sp0.rings = 14
-	var chestm = Ops.from_primitive(sp0)
-	for i in chestm.verts.size():
-		chestm.verts[i] *= Vector3(0.27, 0.23, 0.15)
-	_shift(chestm, Vector3(0, 1.37, 0))
-	_node("Chest", chestm, shirt, ch)
-	var waist = _box(Ops, Vector3(0.34, 0.46, 0.22), Vector3.ZERO, shirt, "Waist", ch)
-	var t1: int = waist.move_verts(AABB(Vector3(0.15, -0.3, -0.3), Vector3(0.2, 0.15, 0.6)), Vector3(-0.04, 0, 0))
-	var t2: int = waist.move_verts(AABB(Vector3(-0.35, -0.3, -0.3), Vector3(0.2, 0.15, 0.6)), Vector3(0.04, 0, 0))
-	var hem: PackedInt32Array = waist.select_by_aabb(AABB(Vector3(-0.2, -0.2, 0.11), Vector3(0.4, 0.1, 0.02)))
-	if hem.size() > 0:
-		waist.bevel_face(hem, 0.1, 0.012)
-	waist.taubin(4, 0.5, 0.53)
-	waist.round_edges(35.0, 3, 0.5)
-	_shift(waist, Vector3(0, 1.12, 0))
-	_node("Waist", waist, shirt, ch)
-	ok("torso_ops", t1 > 0 and t2 > 0, "taper %d/%d hem %d" % [t1, t2, hem.size()])
+	# torso: one lofted surface of revolution from hip to neck, built with the lathe op.
+	# Rings are Vector4(y, radius_x, radius_z, z_offset): narrow at the waist, wider at the
+	# chest, tapering to the neck, with the chest carried slightly forward.
+	var torso = Ops.new()
+	var prof := [
+		Vector4(0.86, 0.235, 0.140, 0.000),
+		Vector4(0.98, 0.226, 0.134, 0.006),
+		Vector4(1.10, 0.204, 0.124, 0.012),
+		Vector4(1.22, 0.216, 0.132, 0.012),
+		Vector4(1.34, 0.252, 0.148, 0.006),
+		Vector4(1.44, 0.262, 0.150, 0.000),
+		Vector4(1.52, 0.232, 0.136, -0.004),
+		Vector4(1.565, 0.150, 0.112, -0.008),
+		Vector4(1.585, 0.058, 0.062, -0.008),
+	]
+	var ttris: int = torso.lathe(prof, 24)
+	_node("Torso", torso, shirt, ch)
+	var waist_r: float = 0.0
+	var chest_r: float = 0.0
+	for v in torso.verts:
+		if absf(v.y - 1.10) < 0.005:
+			waist_r = maxf(waist_r, absf(v.x))
+		if absf(v.y - 1.44) < 0.005:
+			chest_r = maxf(chest_r, absf(v.x))
+	ok("torso_lathe", ttris > 300 and waist_r > 0.0 and chest_r > waist_r * 1.15, "tris %d waist %.3f chest %.3f" % [ttris, waist_r, chest_r])
 
 	var psp := SphereMesh.new()
 	psp.radius = 1.0
@@ -310,3 +313,4 @@ func _initialize() -> void:
 		ok("render_" + str(vw[0]), img.get_width() > 0, str(img.get_size()))
 	print("CHAR_MODELER DONE")
 	quit()
+
