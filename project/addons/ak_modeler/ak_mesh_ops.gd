@@ -402,6 +402,42 @@ func round_edges(angle_deg: float, iterations: int, lam: float) -> int:
 			verts = np
 	return sv.size()
 
+func lathe(profile: Array, radial: int) -> int:
+	# Surface of revolution from a vertical profile (stage 2.2). IMPLEMENTED.
+	# profile: rings from bottom to top, each Vector4(y, radius_x, radius_z, z_offset).
+	# Replaces the current mesh with a closed shell and returns the triangle count.
+	verts = PackedVector3Array()
+	tris = PackedInt32Array()
+	var rings := profile.size()
+	if rings < 2 or radial < 3:
+		return 0
+	for r in rings:
+		var p: Vector4 = profile[r]
+		for i in radial:
+			var a := TAU * float(i) / float(radial)
+			verts.append(Vector3(cos(a) * p.y, p.x, sin(a) * p.z + p.w))
+	for r in rings - 1:
+		for i in radial:
+			var i2 := (i + 1) % radial
+			var a0 := r * radial + i
+			var a1 := r * radial + i2
+			var b0 := (r + 1) * radial + i
+			var b1 := (r + 1) * radial + i2
+			tris.append_array([a0, b1, b0, a0, a1, b1])
+	# caps: bottom faces down, top faces up (clockwise front)
+	var cb := verts.size()
+	var pb: Vector4 = profile[0]
+	verts.append(Vector3(0.0, pb.x, pb.w))
+	for i in radial:
+		tris.append_array([cb, (i + 1) % radial, i])
+	var ct := verts.size()
+	var pt: Vector4 = profile[rings - 1]
+	verts.append(Vector3(0.0, pt.x, pt.w))
+	var base := (rings - 1) * radial
+	for i in radial:
+		tris.append_array([ct, base + i, base + (i + 1) % radial])
+	return tri_count()
+
 func to_array_mesh() -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -410,3 +446,4 @@ func to_array_mesh() -> ArrayMesh:
 			st.add_vertex(verts[tris[t * 3 + e]])
 	st.generate_normals()
 	return st.commit()
+
